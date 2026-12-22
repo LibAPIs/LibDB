@@ -10,7 +10,7 @@
 
 	<groupId>com.mclarkdev.tools</groupId>
 	<artifactId>libdb</artifactId>
-	<version>1.7.0</version>
+	<version>1.7.1-SNAPSHOT</version>
 	<packaging>jar</packaging>
 
 	<name>libdb</name>
@@ -35,6 +35,26 @@
 			<url>https://about.mclarkdev.com/</url>
 		</developer>
 	</developers>
+
+	<repositories>
+		<repository>
+			<id>gitea</id>
+			<url>https://git.mclarkdev.com/api/packages/LibAPIs/maven</url>
+			<releases><enabled>false</enabled></releases>
+			<snapshots><enabled>true</enabled></snapshots>
+		</repository>
+	</repositories>
+
+	<distributionManagement>
+		<repository>
+			<id>gitea</id>
+			<url>https://git.mclarkdev.com/api/packages/LibAPIs/maven</url>
+		</repository>
+		<snapshotRepository>
+			<id>gitea</id>
+			<url>https://git.mclarkdev.com/api/packages/LibAPIs/maven</url>
+		</snapshotRepository>
+	</distributionManagement>
 
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -108,7 +128,7 @@
 		<dependency>
 			<groupId>com.mclarkdev.tools</groupId>
 			<artifactId>libobjectpooler</artifactId>
-			<version>1.7.0</version>
+			<version>${project.version}</version>
 		</dependency>
 	</dependencies>
 </project>
