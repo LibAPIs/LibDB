@@ -1,6 +1,6 @@
 name: Java Build
 
-on: [push]
+on: [push, pull_request]
 
 jobs:
   Build-Artifacts:
@@ -11,42 +11,45 @@ jobs:
     - name: Set up JDK
       uses: actions/setup-java@v4
       with:
-        distribution: 'temurin'
-        java-version: '11'
+        distribution: temurin
+        java-version: '17'
         server-id: gitea
         server-username: GITHUB_ACTOR
         server-password: DEPLOY_TOKEN
         overwrite-settings: false
-    - name: Check out the pushed commit
-      uses: actions/checkout@v4
-      with:
-        persist-credentials: false
-    - name: Build matching dependency branches for review
-      if: startsWith(github.ref, 'refs/heads/') && github.ref != 'refs/heads/master' && !startsWith(github.ref, 'refs/heads/release/')
+    - name: Check out the triggering commit
       env:
-        REVIEW_REF: ${{ github.ref }}
+        BUILD_SHA: ${{ github.sha }}
       run: |
         set -eu
-        for repo in LibAPIs/LibObjectPooler; do
-          url="ssh://git@git.mclarkdev.com:2222/$repo.git"
-          branch="${REVIEW_REF#refs/heads/}"
-          if git ls-remote --exit-code --heads "$url" "$REVIEW_REF" >/dev/null; then
-            git clone --depth 1 --branch "$branch" "$url" ".deps/$repo"
-            mvn -B -nsu -f ".deps/$repo/pom.xml" clean install
-          fi
-        done
-    - name: Verify review build
-      if: github.ref != 'refs/heads/master' && !startsWith(github.ref, 'refs/heads/release/')
-      run: mvn -B -nsu clean verify
-    - name: Publish artifacts
+        git init -q .
+        git fetch --depth=1 --no-tags "ssh://git@git.mclarkdev.com:2222/${{ gitea.repository }}.git" "$BUILD_SHA"
+        git checkout -q --detach "$BUILD_SHA"
+    - name: Install pinned LibAPIs dependencies
+      run: |
+        set -eu
+        while read -r repo revision; do
+          dir=".deps/$repo"
+          git init -q "$dir"
+          git -C "$dir" fetch --depth=1 --no-tags "ssh://git@git.mclarkdev.com:2222/LibAPIs/$repo.git" "$revision"
+          git -C "$dir" checkout -q --detach "$revision"
+          mvn -B -ntp -nsu -f "$dir/pom.xml" clean install </dev/null
+        done <<'PINS'
+        LibObjectPooler 7ef4febaa5ae54af5784d99be77a3cdffb533b7f
+        PINS
+    - name: Verify without publishing
+      if: github.event_name != 'push' || (github.ref != 'refs/heads/master' && !startsWith(github.ref, 'refs/heads/release/'))
+      run: mvn -B -ntp -nsu clean verify
+    - name: Build and publish artifacts
       if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/heads/release/'))
-      run: mvn -B clean deploy
+      run: mvn -B -ntp -nsu clean deploy
       env:
         DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
     - name: Archive job artifacts
       uses: actions/upload-artifact@v3
       with:
-        name: artifacts
+        name: LibDB-${{ github.run_id }}
+        if-no-files-found: error
         path: |
           target/*.jar
           target/*.asc
