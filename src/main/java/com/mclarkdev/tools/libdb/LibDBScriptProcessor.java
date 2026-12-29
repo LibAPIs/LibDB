@@ -9,6 +9,15 @@ import java.util.ArrayList;
  */
 public class LibDBScriptProcessor {
 
+	/**
+	 * Splits a script into commands. Each nonempty line is cut at the first
+	 * {@code #}, even inside quoted text. Only the first {@code ;;} on each
+	 * line ends a command. One semicolon is retained and any remaining text
+	 * starts the next command. An unterminated final command is discarded.
+	 *
+	 * @param blob script contents with newline-separated lines
+	 * @return terminated commands in input order
+	 */
 	public static String[] parseFile(String blob) {
 
 		ArrayList<String> queries = new ArrayList<>();

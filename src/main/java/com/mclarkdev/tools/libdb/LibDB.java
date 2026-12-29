@@ -22,13 +22,10 @@ public class LibDB {
 	}
 
 	/**
-	 * Load an adapter for the given database type.
-	 * 
-	 * Load multiple adapters, the best option will be chosen at runtime based on
-	 * the given JDBC connection string.
-	 * 
-	 * @param type
-	 * @param adapter
+	 * Registers an adapter, replacing any previous mapping for the same type.
+	 *
+	 * @param type database type used to match JDBC connection strings
+	 * @param adapter implementation with a public constructor taking the JDBC string
 	 */
 	public static void loadAdapter(LibDBType type, Class<? extends LibDBAdapter> adapter) {
 
@@ -39,7 +36,7 @@ public class LibDB {
 	 * Create a new database connection adapter with the given JDBC string.
 	 * 
 	 * @param jdbcString database connection string
-	 * @return the LibDBAdapter interface
+	 * @return a new matching adapter, or {@code null} if none matches or construction fails
 	 */
 	public static LibDBAdapter newInstance(String jdbcString) {
 
