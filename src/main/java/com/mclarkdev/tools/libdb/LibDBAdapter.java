@@ -55,7 +55,7 @@ public abstract class LibDBAdapter implements LibObjectPoolerController<Connecti
 	/**
 	 * Called on startup to initialize the database.
 	 * 
-	 * @throws SQLException
+	 * @throws SQLException if schema initialization fails
 	 */
 	public abstract void initSchema() throws SQLException;
 }
